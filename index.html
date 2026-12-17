@@ -24,17 +24,11 @@ button,input,select,textarea{font:inherit}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;background:0;padding:6px 10px;color:var(--muted);cursor:pointer;min-height:32px}
 .seg button.on{background:var(--accent);color:var(--on)}
-.work{flex:1;display:grid;grid-template-columns:150px minmax(0,1fr) 260px;gap:8px;min-height:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto}
-.pal,.insp{max-height:100%}
-h2.ph{font:700 11px 'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.tile{border:1px solid var(--line);border-radius:7px;padding:8px 2px;text-align:center;cursor:grab;background:var(--bg);font-size:11px;min-height:44px;display:flex;align-items:center;justify-content:center}
-.tile:hover{border-color:var(--accent)}
-.stage{background:var(--stage);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;height:100%}
+.work{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.stage{background:var(--stage);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;flex:1;min-height:0}
 .site-host{max-width:100%;margin:0 auto;position:relative}
 .site-host[data-device="mobile"]{max-width:390px}
-.sheet{border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-height:420px;position:relative;overflow:visible}
+.sheet{border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-height:480px;position:relative;overflow:visible}
 .blk{position:relative;cursor:move}
 .blk.free{position:absolute}
 .blk-in{pointer-events:none}
@@ -44,7 +38,7 @@ h2.ph{font:700 11px 'Space Grotesk',sans-serif;text-transform:uppercase;letter-s
 .blk:hover .blk-tag,.blk.sel .blk-tag{display:block}
 .blk-tools{position:absolute;right:3px;top:3px;z-index:6;display:flex;gap:2px}
 .blk-tools button{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:3px 6px;cursor:pointer;font-size:10px;min-height:24px}
-.empty{padding:50px 16px;text-align:center;border:2px dashed #bbb;margin:16px;border-radius:8px;background:#fff;color:#555}
+.empty{padding:60px 20px;text-align:center;border:2px dashed #bbb;margin:20px;border-radius:8px;background:#fff;color:#555}
 .f{display:grid;gap:2px;margin:0 0 6px}
 .f>span{font-size:11px;color:var(--muted)}
 input[type=text],textarea,select,input[type=number],input[type=range]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);min-height:32px}
@@ -70,27 +64,42 @@ input[type=range]{height:24px;padding:0}
 .h-se{right:-6px;bottom:-6px;cursor:nwse-resize;border-radius:50%}
 .blk.free.sel .hndl{display:block}
 .blk.free .hndl{display:none}
+
+/* Floating dropdowns */
+.float-toggle{position:fixed;z-index:40;padding:8px 14px;background:var(--accent);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#ui-elements-toggle{top:60px;left:12px}
+#ui-options-toggle{top:60px;right:12px}
+.float-panel{position:fixed;z-index:39;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;max-height:calc(100vh - 120px)}
+.float-panel.open{display:block}
+#ui-elements-panel{top:100px;left:12px;width:200px}
+#ui-options-panel{top:100px;right:12px;width:280px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tile{border:1px solid var(--line);border-radius:7px;padding:8px 2px;text-align:center;cursor:pointer;background:var(--bg);font-size:11px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.tile:hover{border-color:var(--accent)}
+
 .export{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px}
 .export[hidden]{display:none!important}
 .export-card{background:var(--panel);border-radius:10px;padding:12px;width:min(800px,100%);display:flex;flex-direction:column;gap:8px}
 .export-card textarea{min-height:200px;height:40vh;font:12px/1.5 monospace;background:var(--code-bg);color:var(--code-fg);border:0;border-radius:6px;padding:10px}
-.toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;z-index:60}
+.toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;z-index:60}
 .toast[hidden]{display:none!important}
 @media(max-width:900px){
   body{overflow:auto;height:auto}
   .app{height:auto}
-  .work{grid-template-columns:1fr;min-height:auto}
-  .pal,.insp{max-height:none}
-  .tiles{grid-template-columns:repeat(3,1fr)}
-  .stage{min-height:360px;height:auto}
-  .btn,.seg button,.tile,.layer-item{min-height:40px}
+  .stage{min-height:400px}
+  #ui-elements-toggle,#ui-options-toggle{top:auto;bottom:12px}
+  #ui-elements-toggle{left:12px}
+  #ui-options-toggle{right:12px}
+  #ui-elements-panel,#ui-options-panel{top:auto;bottom:56px;width:min(260px,calc(100vw - 24px));max-height:55vh}
+  #ui-elements-panel{left:12px}
+  #ui-options-panel{right:12px}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="logo">htmlmakerhtml <small>fits on screen</small></div>
+    <div class="logo">htmlmakerhtml <small>dropdown menus</small></div>
     <button class="btn" id="ui-undo" type="button">Undo</button>
     <button class="btn danger" id="ui-clear" type="button">Clear</button>
     <div class="seg" id="ui-device"><button type="button" data-v="desktop" class="on">Desktop</button><button type="button" data-v="mobile">Mobile</button></div>
@@ -98,16 +107,20 @@ input[type=range]{height:24px;padding:0}
     <button class="btn pri" id="ui-export" type="button">Export</button>
   </header>
   <main class="work">
-    <aside class="panel pal">
-      <h2 class="ph">Elements</h2>
-      <div class="tiles" id="ui-tiles"></div>
-      <p class="hint">Free layers: drag, stretch, scale (resolution preserved).</p>
-    </aside>
-    <section>
-      <div class="stage" id="ui-stage"><div class="site-host" id="ui-host" data-device="desktop"></div></div>
-    </section>
-    <aside class="panel insp"><div id="ui-insp"></div></aside>
+    <div class="stage" id="ui-stage"><div class="site-host" id="ui-host" data-device="desktop"></div></div>
   </main>
+</div>
+
+<button class="float-toggle" id="ui-elements-toggle" type="button">Elements</button>
+<div class="float-panel" id="ui-elements-panel">
+  <h2 class="ph">Elements</h2>
+  <div class="tiles" id="ui-tiles"></div>
+  <p class="hint" style="margin-top:8px">Click to add. Free layers can be dragged and stretched.</p>
+</div>
+
+<button class="float-toggle" id="ui-options-toggle" type="button">Options</button>
+<div class="float-panel" id="ui-options-panel">
+  <div id="ui-insp"></div>
 </div>
 
 <div class="export" id="ui-export-panel" hidden>
@@ -128,7 +141,7 @@ input[type=range]{height:24px;padding:0}
 'use strict';
 var LT='\x3C';
 function $(s,r){return (r||document).querySelector(s)}
-function \](s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function \[ (s,r){return [].slice.call((r||document).querySelectorAll(s))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 function list(s){return String(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
@@ -199,11 +212,11 @@ function withLayer(defFn){
 var TYPES={
   nav:{label:'Navbar',def:withLayer(function(){return {brand:'htmlmakerhtml',links:'Home, About, Contact'}}),
     fields:[{k:'brand',l:'Brand',t:'text'},{k:'links',l:'Links',t:'text'}]},
-  hero:{label:'Hero',def:withLayer(function(){return {title:'Build your page',sub:'Drag, layer, and style.',cta:'Start',link:'#',align:'left',tone:'accent'}}),
+  hero:{label:'Hero',def:withLayer(function(){return {title:'Build your page',sub:'Click Elements to start.',cta:'Start',link:'#',align:'left',tone:'accent'}}),
     fields:[{k:'title',l:'Headline',t:'text'},{k:'sub',l:'Subtext',t:'area'},{k:'cta',l:'Button',t:'text'},{k:'link',l:'Link',t:'text'},{k:'align',l:'Align',t:'seg',o:ALIGN},{k:'tone',l:'Tone',t:'seg',o:[['accent','Accent'],['soft','Soft'],['dark','Dark']]}]},
   heading:{label:'Heading',def:withLayer(function(){return {text:'Heading',level:'large',align:'left'}}),
     fields:[{k:'text',l:'Text',t:'text'},{k:'level',l:'Size',t:'seg',o:[['large','Large'],['small','Small']]},{k:'align',l:'Align',t:'seg',o:ALIGN}]},
-  text:{label:'Text',def:withLayer(function(){return {body:'Your text here.\n\nSet Free to overlay.',align:'left'}}),
+  text:{label:'Text',def:withLayer(function(){return {body:'Your text here.',align:'left'}}),
     fields:[{k:'body',l:'Body',t:'area'},{k:'align',l:'Align',t:'seg',o:ALIGN}]},
   image:{label:'Image',def:withLayer(function(){return {caption:'',alt:'',shape:'wide',src:'',clipPreset:'square',clipPoints:defPts()}}),
     fields:[{k:'caption',l:'Caption',t:'text'},{k:'alt',l:'Alt',t:'text'},{k:'shape',l:'Aspect',t:'seg',o:[['wide','Wide'],['square','Square']]}]},
@@ -345,14 +358,15 @@ function mk(type,props){
   return {id:uid(),type:type,props:d};
 }
 function starter(){
-  S.blocks=[mk('nav',{zIndex:10}),mk('hero'),mk('text',{layout:'free',x:10,y:40,w:60,h:25,zIndex:5}),mk('footer')];
+  // Start empty so user can place elements immediately
+  S.blocks=[];
 }
 function snap(){return JSON.stringify({blocks:S.blocks,theme:S.theme})}
 function pushHist(){hist.push(snap());if(hist.length>50)hist.shift();$('#ui-undo').disabled=!hist.length}
-function save(){try{localStorage.setItem('htmlmakerhtml:v3',snap())}catch(e){}}
+function save(){try{localStorage.setItem('htmlmakerhtml:v5',snap())}catch(e){}}
 function load(){
   try{
-    var j=JSON.parse(localStorage.getItem('htmlmakerhtml:v3')||'null');
+    var j=JSON.parse(localStorage.getItem('htmlmakerhtml:v5')||'null');
     if(j&&Array.isArray(j.blocks)){
       S.blocks=j.blocks.filter(function(b){return b&&TYPES[b.type]}).map(function(b){
         var d=TYPES[b.type].def();for(var k in (b.props||{}))d[k]=b.props[k];
@@ -384,7 +398,7 @@ function wrap(b){
 }
 function renderStage(){
   if(!S.blocks.length){
-    host.innerHTML='<div class="s-root sheet" style="'+siteVars(S.theme)+'"><div class="empty"><b>Empty</b><br>Add elements from the left.</div></div>';
+    host.innerHTML='<div class="s-root sheet" style="'+siteVars(S.theme)+'"><div class="empty"><b>Empty page</b><br>Click <b>Elements</b> (top left) to add something.</div></div>';
     return;
   }
   var html=S.blocks.map(function(b){return mode==='preview'
@@ -456,7 +470,7 @@ function renderInspector(){
     h+=layerControls(b.props);
     h+='<div class="row"><button type="button" class="btn" data-act="dup">Copy</button><button type="button" class="btn danger" data-act="del">Delete</button></div>';
   }else{
-    h+='<p class="hint">Select a layer. Free = drag & stretch.</p>';
+    h+='<p class="hint">Select a layer on the canvas. Free = drag & stretch.</p>';
   }
   h+='<div class="sep"></div><h2 class="ph">Theme</h2>';
   h+='<div class="f"><span>Accent</span><input type="color" data-tc="accent" value="'+esc(th.accent)+'"></div>';
@@ -499,6 +513,7 @@ function addBlock(type){
   var b=mk(type);
   if(type==='text'||type==='button'||type==='heading'){b.props.layout='free';b.props.zIndex=maxZ()+1;b.props.x=10;b.props.y=30;b.props.w=40;b.props.h=18}
   S.blocks.push(b);sel=b.id;save();renderAll();
+  toast('Added ' + TYPES[type].label);
 }
 function act(a,id){
   var i=indexOf(id);if(i<0)return;var b=S.blocks[i];
@@ -681,10 +696,16 @@ function loadVideo(file){
 }
 
 $('#ui-tiles').innerHTML=ORDER.map(function(t){return '<div class="tile" data-type="'+t+'">'+TYPES[t].label+'</div>'}).join('');
-$('#ui-tiles').addEventListener('click',function(e){var t=e.target.closest('.tile');if(t){if(mode!=='edit')setMode('edit');addBlock(t.getAttribute('data-type'))}});
+$('#ui-tiles').addEventListener('click',function(e){
+  var t=e.target.closest('.tile');
+  if(t){
+    if(mode!=='edit')setMode('edit');
+    addBlock(t.getAttribute('data-type'));
+  }
+});
 
-function setMode(m){mode=m;\[ ('#ui-mode button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===m)});renderStage()}
-function setDevice(d){$('#ui-host').setAttribute('data-device',d); \]('#ui-device button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===d)})}
+function setMode(m){mode=m; \]('#ui-mode button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===m)});renderStage()}
+function setDevice(d){$('#ui-host').setAttribute('data-device',d);$$('#ui-device button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===d)})}
 $('#ui-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setMode(b.getAttribute('data-v'))});
 $('#ui-device').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setDevice(b.getAttribute('data-v'))});
 $('#ui-undo').addEventListener('click',undo);
@@ -708,6 +729,18 @@ document.addEventListener('keydown',function(e){
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo()}
   if((e.key==='Delete'||e.key==='Backspace')&&!typing&&sel&&mode==='edit'&&panel.hidden){e.preventDefault();act('del',sel)}
 });
+
+// Dropdown toggles
+function setupToggle(btnId, panelId, openText, closeText){
+  var btn=\( (btnId), pan= \)(panelId);
+  if(!btn||!pan)return;
+  btn.addEventListener('click',function(){
+    pan.classList.toggle('open');
+    btn.textContent=pan.classList.contains('open')?closeText:openText;
+  });
+}
+setupToggle('#ui-elements-toggle','#ui-elements-panel','Elements','Close');
+setupToggle('#ui-options-toggle','#ui-options-panel','Options','Close');
 
 if(!load())starter();
 renderAll();
