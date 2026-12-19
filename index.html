@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>htmlmakerhtml</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <style>
 :root{
   --bg:#E8ECEF;--panel:#F6F8F9;--ink:#14212B;--muted:#586873;--line:#C9D3DA;
@@ -38,6 +39,7 @@ button,input,select,textarea{font:inherit}
 .blk{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .blk.free{position:absolute;cursor:move;touch-action:none}
 .blk-in{pointer-events:none}
+.blk.free>.blk-in{height:100%}
 .blk:hover{outline:2px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
 .blk.sel{outline:2px solid var(--accent)}
 .blk-tag{position:absolute;left:0;top:0;z-index:5;background:var(--accent);color:var(--on);font:500 10px/1 monospace;padding:3px 5px;display:none;pointer-events:none}
@@ -163,6 +165,13 @@ function safeMediaUrl(u){
   if(/^(https?:|blob:)/i.test(u))return u;
   return '';
 }
+function safeModelUrl(u){
+  u=String(u||'').trim();
+  if(!u)return '';
+  if(/^data:model\//i.test(u))return u;
+  if(/^(https?:|blob:)/i.test(u))return u;
+  return '';
+}
 function idAttr(t){var s=slug(t);return s?' id="'+esc(s)+'"':''}
 function uid(){return Math.random().toString(36).slice(2,8)}
 function paras(t){return String(t||'').split(/\n{2,}/).map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('')}
@@ -222,6 +231,14 @@ function fixVideo(p){
   if(p.muted!=='no')p.muted='yes';
   return p;
 }
+function fixModel(p){
+  fixLayer(p);
+  if(p.aspect!=='square'&&p.aspect!=='tall')p.aspect='wide';
+  if(p.controls!=='no')p.controls='yes';
+  if(p.spin!=='no')p.spin='yes';
+  if(p.src==null)p.src='';
+  return p;
+}
 
 var ALIGN=[['left','Left'],['center','Center']];
 function withLayer(defFn){
@@ -249,6 +266,16 @@ var TYPES={
       {k:'muted',l:'Muted',t:'seg',o:[['yes','Yes'],['no','No']]}
     ],
     hint:'Upload or paste URL. Autoplay needs Muted = Yes.'},
+  model3d:{label:'3D Model',def:withLayer(function(){return {caption:'',alt:'',src:'',aspect:'wide',controls:'yes',spin:'yes'}}),
+    fields:[
+      {k:'caption',l:'Caption',t:'text'},
+      {k:'alt',l:'Alt text',t:'text'},
+      {k:'src',l:'Model URL (.glb)',t:'text'},
+      {k:'aspect',l:'Aspect',t:'seg',o:[['wide','Wide'],['square','Square'],['tall','Tall']]},
+      {k:'controls',l:'Drag to rotate',t:'seg',o:[['yes','Yes'],['no','No']]},
+      {k:'spin',l:'Auto spin',t:'seg',o:[['yes','Yes'],['no','No']]}
+    ],
+    hint:'Use a single .glb file (upload or URL). Edit mode selects and moves the layer; switch to Preview to rotate and zoom the model.'},
   button:{label:'Button',def:withLayer(function(){return {label:'Button',link:'#',style:'solid',align:'left'}}),
     fields:[{k:'label',l:'Label',t:'text'},{k:'link',l:'Link',t:'text'},{k:'style',l:'Style',t:'seg',o:[['solid','Solid'],['outline','Outline']]},{k:'align',l:'Align',t:'seg',o:ALIGN}]},
   cards:{label:'Cards',def:withLayer(function(){return {title:'Cards',t1:'One',d1:'Text.',t2:'Two',d2:'Text.',t3:'Three',d3:'Text.'}}),
@@ -264,7 +291,7 @@ var TYPES={
   divider:{label:'Divider',def:withLayer(function(){return {}}),fields:[]},
   spacer:{label:'Spacer',def:withLayer(function(){return {size:'m'}}),fields:[{k:'size',l:'Size',t:'seg',o:[['s','S'],['m','M'],['l','L']]}]}
 };
-var ORDER=['nav','hero','heading','text','image','video','button','cards','gallery','faq','form','footer','divider','spacer'];
+var ORDER=['nav','hero','heading','text','image','video','model3d','button','cards','gallery','faq','form','footer','divider','spacer'];
 
 var MODES={light:{bg:'#fff',fg:'#1B1B1F'},warm:{bg:'#F6F3EE',fg:'#26221D'},dark:{bg:'#121417',fg:'#EDEDEA'}};
 function onColor(hex){var h=String(hex||'#000').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');var r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (.299*r+.587*g+.114*b)>150?'#111':'#fff'}
@@ -298,6 +325,12 @@ function siteCSS(){
     '.s-vid.sq{aspect-ratio:1;max-width:480px;margin:0 auto}',
     '.s-vid video{width:100%;height:100%;object-fit:cover;display:block}',
     '.s-vid-empty{width:100%;height:100%;display:grid;place-items:center;color:#aaa;font-size:13px;background:#1a1a1a}',
+    '.s-mdl{width:100%;border-radius:var(--s-rc);overflow:hidden;aspect-ratio:16/9;background:var(--s-soft)}',
+    '.s-mdl.sq{aspect-ratio:1;max-width:480px;margin:0 auto}.s-mdl.tall{aspect-ratio:3/4;max-width:420px;margin:0 auto}',
+    '.s-mdl model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent}',
+    '.s-mdl-empty{width:100%;height:100%;display:grid;place-content:center;text-align:center;font-size:14px;opacity:.7;padding:12px}',
+    '.s-sec.s-model.s-free{height:100%}.s-model.s-free .s-fig{height:100%;display:flex;flex-direction:column}',
+    '.s-model.s-free .s-mdl{flex:1;min-height:0;aspect-ratio:auto;max-width:none}',
     '.s-fig figcaption{font-size:12px;opacity:.7;margin-top:6px}',
     '.s-btnrow{padding:12px 28px;max-width:1000px;margin:0 auto}.s-btnrow.c{text-align:center}',
     '.s-root a.s-btn,.s-root button.s-btn{display:inline-block;padding:9px 16px;border-radius:var(--s-r);background:var(--s-accent);color:var(--s-on);text-decoration:none;font:600 14px var(--s-body);border:2px solid var(--s-accent);cursor:pointer}',
@@ -345,6 +378,14 @@ function blockHTML(b){
       if(p.muted==='yes')attrs+=' muted';
       s=src?'<video src="'+esc(src)+'"'+attrs+'></video>':'<div class="s-vid-empty">Video</div>';
       return '<section class="s-sec'+wrapClass+'"><figure class="s-fig"><div class="s-vid'+(p.aspect==='square'?' sq':'')+'">'+s+'</div>'+(p.caption?'<figcaption>'+esc(p.caption)+'</figcaption>':'')+'</figure></section>';
+    case 'model3d':
+      fixModel(p);
+      src=safeModelUrl(mediaSrc(p.src));
+      attrs='';
+      if(p.controls==='yes')attrs+=' camera-controls';
+      if(p.spin==='yes')attrs+=' auto-rotate';
+      s=src?'<model-viewer src="'+esc(src)+'" alt="'+esc(p.alt||p.caption||'3D model')+'"'+attrs+' shadow-intensity="1" touch-action="pan-y" loading="eager"></model-viewer>':'<div class="s-mdl-empty"><div>3D model<br><small>Upload a .glb or paste a URL</small></div></div>';
+      return '<section class="s-sec s-model'+wrapClass+'"><figure class="s-fig"><div class="s-mdl'+(p.aspect==='square'?' sq':(p.aspect==='tall'?' tall':''))+'">'+s+'</div>'+(p.caption?'<figcaption>'+esc(p.caption)+'</figcaption>':'')+'</figure></section>';
     case 'button':
       return '<div class="s-btnrow'+c+wrapClass+'"><a class="s-btn'+(p.style==='outline'?' o':'')+'" href="'+esc(safeHref(p.link))+'">'+esc(p.label)+'</a></div>';
     case 'cards':
@@ -372,7 +413,7 @@ var sel=null,mode='edit',hist=[],lastType=0,lastInspId=null;
 
 function mk(type,props){
   var d=TYPES[type].def();for(var k in props||{})d[k]=props[k];
-  fixLayer(d);if(type==='image')fixImg(d);if(type==='video')fixVideo(d);
+  fixLayer(d);if(type==='image')fixImg(d);if(type==='video')fixVideo(d);if(type==='model3d')fixModel(d);
   return {id:uid(),type:type,props:d};
 }
 function starter(){S.blocks=[]}
@@ -384,14 +425,19 @@ var saveT=0,warned=false;
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
 function flush(){
   clearTimeout(saveT);saveT=0;
-  try{
-    var used={};
-    S.blocks.forEach(function(b){var s=b.props.src;if(s&&MEDIA[s])used[s]=MEDIA[s]});
-    localStorage.setItem('htmlmakerhtml:media',JSON.stringify(used));
-    localStorage.setItem('htmlmakerhtml:v6',snap());
-  }catch(e){
-    if(!warned){warned=true;toast('Storage full. Export your page so you do not lose work.')}
-  }
+  var used={},big=false;
+  S.blocks.forEach(function(b){
+    var s=b.props.src;
+    if(s&&MEDIA[s]){
+      if(b.type==='model3d'&&MEDIA[s].length>3000000){big=true;return}
+      used[s]=MEDIA[s];
+    }
+  });
+  try{localStorage.setItem('htmlmakerhtml:media',JSON.stringify(used))}
+  catch(e){if(!warned){warned=true;toast('Storage full. Export your page so you do not lose work.')}}
+  try{localStorage.setItem('htmlmakerhtml:v6',snap())}
+  catch(e){if(!warned){warned=true;toast('Storage full. Export your page so you do not lose work.')}}
+  if(big&&!flush.bigWarned){flush.bigWarned=true;toast('Large 3D model is not autosaved. Export to keep it.')}
 }
 window.addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
@@ -406,9 +452,11 @@ function load(){
     if(j&&Array.isArray(j.blocks)){
       S.blocks=j.blocks.filter(function(b){return b&&TYPES[b.type]}).map(function(b){
         var d=TYPES[b.type].def();for(var k in (b.props||{}))d[k]=b.props[k];
-        fixLayer(d);if(b.type==='image')fixImg(d);if(b.type==='video')fixVideo(d);
+        fixLayer(d);if(b.type==='image')fixImg(d);if(b.type==='video')fixVideo(d);if(b.type==='model3d')fixModel(d);
         /* migrate older saves that kept the whole file inline */
         if(typeof d.src==='string'&&d.src.indexOf('data:')===0)d.src=putMedia(d.src);
+        /* a big uploaded model is not autosaved, so drop its dangling key */
+        if(b.type==='model3d'&&/^m_/.test(d.src)&&!MEDIA[d.src])d.src='';
         return {id:b.id||uid(),type:b.type,props:d};
       });
       if(j.theme)for(var k in j.theme)S.theme[k]=j.theme[k];
@@ -503,6 +551,12 @@ function videoExtras(b){
   h+='<input type="file" id="ui-vfile" accept="video/*" hidden></div>';
   return h;
 }
+function modelExtras(b){
+  var p=b.props,h='';
+  h+='<div class="f"><span>Model file (.glb)</span><div class="row"><label class="btn" for="ui-mfile">Upload</label><button type="button" class="btn" data-act="model-sample">Try sample</button>'+(p.src?'<button type="button" class="btn" data-act="rmmodel">Remove</button>':'')+'</div>';
+  h+='<input type="file" id="ui-mfile" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden></div>';
+  return h;
+}
 function renderInspector(){
   var pan=$('#ui-options-panel'),keep=(sel===lastInspId)?pan.scrollTop:0;
   var b=S.blocks[indexOf(sel)],h='',th=S.theme;
@@ -518,6 +572,7 @@ function renderInspector(){
     });
     if(b.type==='image')h+=imageExtras(b);
     if(b.type==='video')h+=videoExtras(b);
+    if(b.type==='model3d')h+=modelExtras(b);
     if(T.hint)h+='<p class="hint">'+T.hint+'</p>';
     h+=layerControls(b.props);
     h+='<div class="row"><button type="button" class="btn" data-act="dup">Copy</button><button type="button" class="btn danger" data-act="del">Delete</button></div>';
@@ -695,6 +750,7 @@ insp.addEventListener('input',function(e){
 insp.addEventListener('change',function(e){
   if(e.target.id==='ui-file'&&e.target.files&&e.target.files[0])loadImage(e.target.files[0]);
   if(e.target.id==='ui-vfile'&&e.target.files&&e.target.files[0])loadVideo(e.target.files[0]);
+  if(e.target.id==='ui-mfile'&&e.target.files&&e.target.files[0])loadModel(e.target.files[0]);
 });
 insp.addEventListener('click',function(e){
   var li=e.target.closest('[data-sel]');if(li){select(li.getAttribute('data-sel'));return}
@@ -718,6 +774,8 @@ insp.addEventListener('click',function(e){
     var name=a.getAttribute('data-act');
     if(name==='rmimg'){var bx=S.blocks[indexOf(sel)];if(bx){pushHist();bx.props.src='';changed(bx.id);renderInspector()}}
     else if(name==='rmvid'){var bv=S.blocks[indexOf(sel)];if(bv){pushHist();bv.props.src='';changed(bv.id);renderInspector()}}
+    else if(name==='rmmodel'){var bm=S.blocks[indexOf(sel)];if(bm&&bm.type==='model3d'){pushHist();bm.props.src='';changed(bm.id);renderInspector()}}
+    else if(name==='model-sample'){var bs=S.blocks[indexOf(sel)];if(bs&&bs.type==='model3d'){pushHist();bs.props.src='https://modelviewer.dev/shared-assets/models/Astronaut.glb';changed(bs.id);renderInspector()}}
     else if(name==='clip-reset'){var by=S.blocks[indexOf(sel)];if(by&&by.type==='image'){pushHist();by.props.clipPreset='square';by.props.clipPoints=defPts();changed(by.id);renderInspector()}}
     else act(name,sel);
   }
@@ -801,6 +859,21 @@ function loadVideo(file){
   r.readAsDataURL(file);
 }
 
+function loadModel(file){
+  var nm=String(file.name||'').toLowerCase();
+  if(!/\.(glb|gltf)$/.test(nm)){toast('Choose a .glb or .gltf file');return}
+  if(file.size>25*1024*1024){toast('Model too large (25 MB max)');return}
+  var gltf=/\.gltf$/.test(nm);
+  var r=new FileReader();
+  r.onload=function(){
+    var b=S.blocks[indexOf(sel)];if(!b||b.type!=='model3d')return;
+    var url=String(r.result).replace(/^data:[^;,]*/,gltf?'data:model/gltf+json':'data:model/gltf-binary');
+    pushHist();b.props.src=putMedia(url);changed(b.id);renderInspector();
+    if(gltf)toast('.gltf must be self-contained. .glb is safest.');
+  };
+  r.readAsDataURL(file);
+}
+
 /* ---------- toolbar, panels, export ---------- */
 $('#ui-tiles').innerHTML=ORDER.map(function(t){return '<div class="tile" data-type="'+t+'">'+TYPES[t].label+'</div>'}).join('');
 $('#ui-tiles').addEventListener('click',function(e){
@@ -821,8 +894,10 @@ $('#ui-clear').addEventListener('click',function(){pushHist();S.blocks=[];sel=nu
 function buildExport(){
   var m=MODES[S.theme.mode]||MODES.light;
   var body=S.blocks.map(function(b){return '<div style="'+layerStyle(b.props)+'">'+blockHTML(b)+'</div>'}).join('\n');
+  var hasModel=S.blocks.some(function(b){return b.type==='model3d'&&safeModelUrl(mediaSrc(b.props.src))});
+  var mvTag=hasModel?LT+'script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js">'+LT+'/script>':'';
   return [LT+'!doctype html>',LT+'html lang="en">',LT+'head>',LT+'meta charset="utf-8">',LT+'meta name="viewport" content="width=device-width,initial-scale=1">',
-    LT+'title>Site'+LT+'/title>',LT+'link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">',
+    LT+'title>Site'+LT+'/title>',LT+'link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">',mvTag,
     LT+'style>body{margin:0;background:'+((S.theme.mode==='custom'&&S.theme.bgColor)?S.theme.bgColor:m.bg)+'}.s-root{'+siteVars(S.theme)+'min-height:100vh}'+siteCSS()+LT+'/style>',LT+'/head>',
     LT+'body>',LT+'div class="s-root">',body,LT+'/div>',LT+'/body>',LT+'/html>'].join('\n');
 }
